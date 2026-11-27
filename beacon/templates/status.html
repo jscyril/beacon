@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="refresh" content="30">
+  <title>Beacon status</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; color: #1f2328; }
+    h1 { font-size: 1.5rem; }
+    .monitor { border: 1px solid #d0d7de; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+    .head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+    .name { font-weight: 600; }
+    .url { color: #59636e; font-size: .85rem; word-break: break-all; }
+    .state { font-weight: 600; padding: .1rem .5rem; border-radius: 4px; }
+    .UP { background: #dafbe1; color: #116329; }
+    .DOWN { background: #ffebe9; color: #a40e26; }
+    .UNKNOWN { background: #eaeef2; color: #59636e; }
+    .bars { display: flex; gap: 2px; margin-top: .75rem; height: 28px; }
+    .bar { flex: 1; border-radius: 2px; }
+    .bar.ok { background: #2da44e; }
+    .bar.fail { background: #cf222e; }
+    .meta { color: #59636e; font-size: .85rem; margin-top: .5rem; }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    td, th { text-align: left; padding: .4rem; border-bottom: 1px solid #d0d7de; }
+  </style>
+</head>
+<body>
+  <h1>Beacon status</h1>
+
+  {% for item in monitors %}
+  <section class="monitor">
+    <div class="head">
+      <div>
+        <div class="name">{{ item.monitor.name }}</div>
+        <div class="url">{{ item.monitor.url }}</div>
+      </div>
+      <span class="state {{ item.monitor.current_state }}">{{ item.monitor.current_state }}</span>
+    </div>
+    <div class="bars" aria-label="Last {{ item.checks|length }} checks">
+      {% for check in item.checks %}
+      <div class="bar {{ 'ok' if check.ok else 'fail' }}"
+           title="{{ check.checked_at.strftime('%Y-%m-%d %H:%M:%S %Z') }}: {{ check.status_code or check.error }} ({{ check.latency_ms }} ms)"></div>
+      {% endfor %}
+    </div>
+    <div class="meta">
+      24h uptime: {{ '%.2f%%'|format(item.uptime) if item.uptime is not none else 'no data yet' }}
+    </div>
+  </section>
+  {% else %}
+  <p>No monitors yet.</p>
+  {% endfor %}
+
+  <h2>Recent incidents</h2>
+  {% if incidents %}
+  <table>
+    <tr><th>Monitor</th><th>Started</th><th>Resolved</th></tr>
+    {% for incident, name in incidents %}
+    <tr>
+      <td>{{ name }}</td>
+      <td>{{ incident.started_at.strftime('%Y-%m-%d %H:%M %Z') }}</td>
+      <td>{{ incident.resolved_at.strftime('%Y-%m-%d %H:%M %Z') if incident.resolved_at else 'ongoing' }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p>No incidents. 🎉</p>
+  {% endif %}
+</body>
+</html>
+
