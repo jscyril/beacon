@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.pytest_cache/
+.ruff_cache/
+
+# Terraform: state can contain secrets; it lives in S3, never in git
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+
+# Local-only Helm values holding secrets (e.g. the Alertmanager Discord webhook)
+*.secret.yaml

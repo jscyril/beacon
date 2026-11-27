@@ -1,0 +1,3 @@
+WEBHOOK='https://discord.com/api/webhooks/1575870420505071861/LQE5DUWcJDJUzmhOZb6rLCtLcjHLO-0TSsjzb5Xz5L4OA-6k0_wTcjxOGij7BsNDdmlq'
+curl -H "Content-Type: application/json" -d '{"content":"hello from beacon"}' "$WEBHOOK"
+
